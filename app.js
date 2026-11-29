@@ -10,7 +10,7 @@ const port = 3000;
 const pokemon = [
     { id: 1, name: 'Pikachu', type: 'Electric' },
     { id: 2, name: 'Bulbasaur', type: 'Grass' },
-    { id: 3, name: 'Charmander', type: 'Feu' },
+    { id: 3, name: 'Charmander', type: 'feu' },
     { id: 4, name: 'Squirtle', type: 'Eau' }
 ];
 
@@ -22,6 +22,11 @@ app.get('/', (req, res) => {
 
 // renvoie la liste des pokemons en format JSON
 app.get('/api/pokemon', (req, res) => {
+    const type = req.query.type;
+    if (type) {
+        const result = pokemon.filter(p => p.type === type);
+        return res.json(result);
+    }
     res.json(pokemon);
 });
 
