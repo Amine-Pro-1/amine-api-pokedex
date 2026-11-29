@@ -28,7 +28,13 @@ app.get('/api/pokemon', (req, res) => {
 // renvoie un pokemon par son id
 app.get('/api/pokemon/:id', (req, res) => {
     const id = Number(req.params.id);
+    if (Number.isNaN(id)) {
+        return res.status(400).json({ message: 'ID invalide not a number' });
+    }
     const pokemons = pokemon.find(p => p.id === id);
+    if (!pokemons) {
+        return res.status(404).json({ message: 'Pokemon non trouvé' });
+    }
     res.json(pokemons);
 });
 
