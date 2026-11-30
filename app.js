@@ -1,4 +1,5 @@
 const express = require('express');
+const { randomInt } = require('crypto');
 
 // call fonction express pour une instace de l'app
 // app represents notre server web
@@ -28,6 +29,12 @@ app.get('/api/pokemon', (req, res) => {
         return res.json(result);
     }
     res.json(pokemon);
+});
+
+// renvoie pokemon choisi au hasard
+app.get('/api/pokemon/aleatoire', (req, res) => {
+    const index = randomInt(pokemon.length);
+    res.json(pokemon[index]); 
 });
 
 // renvoie un pokemon par son id
