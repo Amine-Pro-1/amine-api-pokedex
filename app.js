@@ -1,5 +1,6 @@
 const express = require('express');
 const { randomInt } = require('crypto');
+const morgan = require('morgan');
 
 // call fonction express pour une instace de l'app
 // app represents notre server web
@@ -14,6 +15,18 @@ const pokemon = [
     { id: 3, name: 'Charmander', type: 'feu' },
     { id: 4, name: 'Squirtle', type: 'Eau' }
 ];
+
+//affiche chaque requete reçue dans la console
+app.use(morgan('dev'));
+
+const verifiedID = (req, res, next) => {
+    const id = Number(req.params.id);
+    if (Number.isNaN(id)) {
+        return res.status(400).json({ message: 'ID invalide not a number' });
+    }
+    req.id = id;
+    next();
+};
 
 // def la route get
 app.get('/', (req, res) => {
@@ -38,16 +51,27 @@ app.get('/api/pokemon/aleatoire', (req, res) => {
 });
 
 // renvoie un pokemon par son id
-app.get('/api/pokemon/:id', (req, res) => {
-    const id = Number(req.params.id);
-    if (Number.isNaN(id)) {
-        return res.status(400).json({ message: 'ID invalide not a number' });
-    }
-    const pokemons = pokemon.find(p => p.id === id);
+app.get('/api/pokemon/:id', verifiedID, (req, res) => {
+    const pokemons = pokemon.find(p => p.id === req.id);
     if (!pokemons) {
         return res.status(404).json({ message: 'Pokemon non trouvé' });
     }
     res.json(pokemons);
+});
+
+// Route de texte pour tester le middleware
+app.get('/api/test-erreur', (req, res) => {
+    throw new Error('Erreur de test');
+});
+
+// middleware de gestion des erreurs
+app.use((err, req, res, next) => {
+    console.error(err);
+    res.status(500).json({ message: 'Erreur interne du serveur' });
+});
+
+app.use((req, res, next) => {
+    res.status(404).json({ message: 'Ressource non trouvée' });
 });
 
 // demarrer le serveur sur le port 3000
